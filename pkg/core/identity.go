@@ -1236,7 +1236,8 @@ func (im *IdentityManager) promptToSwitch(identityName string) {
 		return
 	}
 
-	if im.autoSwitch {
+	// In non-interactive mode (CLI, piped input), auto-switch without prompting.
+	if im.autoSwitch || !ui.IsInteractive() {
 		im.current = im.identities[identityName]
 		fmt.Printf("Switched to identity: %s\n", identityName)
 		return

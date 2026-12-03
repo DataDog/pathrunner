@@ -1745,13 +1745,16 @@ func (r *REPL) tryAutoImportCredentials(result string) error {
 		cmdArgs = append(cmdArgs, "--name", identityName)
 	}
 
+	// Pass --switch so AddIdentity skips the interactive prompt and auto-switches.
+	cmdArgs = append(cmdArgs, "--switch")
+
 	fmt.Printf("\n✓ Detected credentials in exploit output\n")
 	fmt.Printf("  Identity name: %s\n", identityName)
 	fmt.Printf("  Source: %s\n", creds.Source)
 	fmt.Printf("  Region: %s\n", creds.Region)
 	fmt.Printf("  Automatically importing credentials...\n\n")
 
-	// Add the identity
+	// Add the identity (--switch makes it non-interactive and auto-switches)
 	err = r.identityManager.AddIdentity(cmdArgs)
 	if err != nil {
 		// Check if identity already exists
