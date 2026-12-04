@@ -553,9 +553,18 @@ func (r *REPL) discoverAndSetOption(discoverable modules.Discoverable, optionNam
 		} else {
 			return fmt.Errorf("discovery failed for %s: %v", optionName, discoverErr)
 		}
-	} else {
-		// Merge live results with store suggestions, deduplicating by value
+	} else if len(choices) > 0 {
+		// Live discovery succeeded with results — only merge cached suggestions that
+		// match a live result (enrichment, not expansion). Cached-only entries from
+		// prior runs in reused workspaces can point at resources the current identity
+		// cannot use, causing nondeterministic auto-selection failures.
 		choices = mergeChoicesWithSuggestions(choices, storeSuggestions)
+	} else {
+		// Live discovery succeeded but found nothing — show cached as a fallback
+		if len(storeSuggestions) > 0 {
+			fmt.Println("No live results found, showing cached resources")
+			choices = suggestionsToChoices(storeSuggestions)
+		}
 	}
 
 	if len(choices) == 0 {
@@ -708,38 +717,35 @@ func extractNameFromValue(value string) string {
 	return value
 }
 
-// mergeChoicesWithSuggestions combines live API discovery results with cached resource store
-// suggestions, deduplicating by value. Live results take precedence.
+// mergeChoicesWithSuggestions enriches live API discovery results with metadata from cached
+// resource store suggestions. Only suggestions that match a live result by value are merged
+// (enrichment only, no expansion). Cached-only entries are excluded to prevent stale resources
+// from prior runs in reused workspaces from contaminating the selection.
 func mergeChoicesWithSuggestions(liveChoices []modules.DiscoveryChoice, suggestions []resources.DiscoverySuggestion) []modules.DiscoveryChoice {
-	if len(suggestions) == 0 {
-		// Tag all live choices with source
-		for i := range liveChoices {
-			if liveChoices[i].Source == "" {
-				liveChoices[i].Source = "discover"
-			}
-		}
-		return liveChoices
-	}
-
-	// Build set of values already in live results
-	seen := make(map[string]bool, len(liveChoices))
+	// Tag all live choices with source
 	for i := range liveChoices {
 		if liveChoices[i].Source == "" {
 			liveChoices[i].Source = "discover"
 		}
-		seen[liveChoices[i].Value] = true
 	}
 
-	// Append store suggestions that aren't already in live results
+	if len(suggestions) == 0 {
+		return liveChoices
+	}
+
+	// Build a lookup of cached suggestions by value for enrichment
+	suggestionMap := make(map[string]resources.DiscoverySuggestion, len(suggestions))
 	for _, s := range suggestions {
-		if seen[s.Value] {
-			continue
+		suggestionMap[s.Value] = s
+	}
+
+	// Enrich live choices with cached metadata where available
+	for i := range liveChoices {
+		if s, ok := suggestionMap[liveChoices[i].Value]; ok {
+			if liveChoices[i].Label == "" && s.Label != "" {
+				liveChoices[i].Label = s.Label
+			}
 		}
-		liveChoices = append(liveChoices, modules.DiscoveryChoice{
-			Value:  s.Value,
-			Label:  s.Label,
-			Source: s.Source,
-		})
 	}
 
 	return liveChoices
