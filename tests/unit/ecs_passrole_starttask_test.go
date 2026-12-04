@@ -216,7 +216,7 @@ func TestEcsPassroleStarttaskExecuteInvalidPayload(t *testing.T) {
 		Options: map[string]string{
 			"ROLE_ARN":               "arn:aws:iam::123456789012:role/admin",
 			"CLUSTER_NAME":           "test-cluster",
-			"CONTAINER_INSTANCE_ARN": "arn:aws:ecs:us-east-1:123456789012:container-instance/test-cluster/abc123",
+			"CONTAINER_INSTANCE_ARN": "arn:aws:ecs:us-east-1:123456789012:container-instance/test-cluster/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
 			"TASK_DEFINITION":        "test-task-family",
 			"CONTAINER_NAME":         "test-container",
 			"PAYLOAD":                "nonexistent/payload",
@@ -299,6 +299,48 @@ func TestEcsPassroleStarttaskPrerequisites(t *testing.T) {
 	}
 	if !foundTaskDefReq {
 		t.Error("Expected admin prerequisites to mention existing task definition")
+	}
+}
+
+func TestEcsPassroleStarttaskExecuteInvalidContainerInstanceARN(t *testing.T) {
+	mod := ecs_passrole_starttask.NewModule()
+
+	tests := []struct {
+		name string
+		arn  string
+	}{
+		{"short non-UUID ID", "arn:aws:ecs:us-east-1:123456789012:container-instance/cluster/pathrunner-123"},
+		{"bare non-UUID", "pathrunner-1796315607"},
+		{"numeric only", "arn:aws:ecs:us-east-1:123456789012:container-instance/cluster/12345"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ectx := modules.ExecutionContext{
+				Identity: &modules.Identity{
+					Name:   "test-victim",
+					Type:   "keys",
+					Region: "us-east-1",
+				},
+				Options: map[string]string{
+					"ROLE_ARN":               "arn:aws:iam::123456789012:role/admin",
+					"CLUSTER_NAME":           "test-cluster",
+					"CONTAINER_INSTANCE_ARN": tt.arn,
+					"TASK_DEFINITION":        "test-task-family",
+					"CONTAINER_NAME":         "test-container",
+					"PAYLOAD":                "backdoor/attach-policy",
+					"TARGET_ARN":             "arn:aws:iam::123456789012:user/victim",
+				},
+			}
+
+			_, err := mod.Execute(ectx)
+			if err == nil {
+				t.Fatal("Expected error for invalid container instance ARN")
+			}
+			if !containsStr(err.Error(), "invalid CONTAINER_INSTANCE_ARN") {
+				t.Errorf("Expected error about invalid CONTAINER_INSTANCE_ARN, got: %v", err)
+			}
+		})
 	}
 }
 
