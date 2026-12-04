@@ -255,13 +255,14 @@ func TestBatchSubmitJobRelatedPaths(t *testing.T) {
 	}
 }
 
-func TestBatchSubmitJobContainerRuntimeDefaultsToAWSCLI(t *testing.T) {
+func TestBatchSubmitJobContainerRuntimeDefaultsToEmpty(t *testing.T) {
+	// Default is empty string so auto-detection from the job definition image wins.
 	mod := batch_submitjob.NewModule()
 
 	for _, opt := range mod.Options() {
 		if opt.Name == "CONTAINER_RUNTIME" {
-			if opt.Default != "aws-cli" {
-				t.Errorf("Expected CONTAINER_RUNTIME default to be 'aws-cli', got '%s'", opt.Default)
+			if opt.Default != "" {
+				t.Errorf("Expected CONTAINER_RUNTIME default to be empty (auto-detect), got '%s'", opt.Default)
 			}
 			return
 		}
