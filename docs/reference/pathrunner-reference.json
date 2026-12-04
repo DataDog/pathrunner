@@ -1,8 +1,8 @@
 {
   "generator": {
     "schemaVersion": "1.1.0",
-    "pathrunnerVersion": "v1.3.0-dirty",
-    "gitCommit": "8a610b6",
+    "pathrunnerVersion": "v1.4.1-3-g6cd5a91",
+    "gitCommit": "6cd5a91",
     "generatedAt": ""
   },
   "counts": {
@@ -1567,9 +1567,8 @@
         },
         {
           "name": "CONTAINER_RUNTIME",
-          "description": "Container entrypoint type: 'aws-cli' (default, container entrypoint is 'aws' — e.g. amazon/aws-cli:latest) or 'generic' (container has sh + aws CLI — e.g. Ubuntu, Debian). exfil/https requires 'generic'.",
-          "required": false,
-          "default": "aws-cli"
+          "description": "Container entrypoint type: 'aws-cli' (container entrypoint is 'aws' — e.g. amazon/aws-cli:latest) or 'generic' (container has sh — e.g. Ubuntu, python:3.x). Auto-detected from job definition image if not set. exfil/https requires 'generic'.",
+          "required": false
         },
         {
           "name": "TARGET_PRINCIPAL",
@@ -1962,9 +1961,8 @@
         },
         {
           "name": "INTERPRETER_NAME",
-          "description": "Name for the code interpreter resource",
+          "description": "Name for the code interpreter resource (defaults to pathrunner-{timestamp} for uniqueness)",
           "required": false,
-          "default": "pathrunner",
           "mockValue": "target-resource-name"
         },
         {
@@ -4647,8 +4645,20 @@
           "mockValue": "target-resource-name"
         },
         {
+          "name": "TARGET_ARN",
+          "description": "IAM user or role ARN/name to receive elevated permissions (used by backdoor/attach-policy payload)",
+          "required": false,
+          "mockValue": "arn:aws:iam::123456789012:role/TargetRoleName"
+        },
+        {
           "name": "WAIT_FOR_READY",
           "description": "Wait for instance to reach running state",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "name": "WAIT_FOR_POLICY",
+          "description": "Poll for IAM policy attachment after instance launch (up to 5 minutes, from demo_attack.sh)",
           "required": false,
           "default": "true"
         },
@@ -4976,6 +4986,18 @@
           "description": "Seconds to wait for spot request fulfillment (demo calibrated: 180)",
           "required": false,
           "default": "180"
+        },
+        {
+          "name": "TARGET_ARN",
+          "description": "IAM user or role ARN/name to receive elevated permissions (used by backdoor/attach-policy payload)",
+          "required": false,
+          "mockValue": "arn:aws:iam::123456789012:role/TargetRoleName"
+        },
+        {
+          "name": "WAIT_FOR_POLICY",
+          "description": "Poll for IAM policy attachment after spot instance launch (up to 5 minutes, from demo_attack.sh)",
+          "required": false,
+          "default": "true"
         },
         {
           "name": "CLEANUP",
@@ -5809,6 +5831,10 @@
         ],
         "additional": [
           {
+            "permission": "ecs:ListClusters",
+            "description": "Discover available ECS clusters"
+          },
+          {
             "permission": "ecs:DescribeServices",
             "description": "Monitor service status and verify service creation"
           },
@@ -5882,7 +5908,7 @@
         },
         {
           "name": "CLUSTER_NAME",
-          "description": "Name of an existing ECS cluster to run the task on (defaults to 'default' cluster)",
+          "description": "Name of an existing ECS cluster to run the task on (auto-discovered if not set) [auto]",
           "required": false,
           "mockValue": "target-ecs-cluster"
         },

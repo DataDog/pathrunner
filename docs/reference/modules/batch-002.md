@@ -39,7 +39,7 @@ A principal with only batch:SubmitJob can escalate privileges by submitting a jo
 | `JOB_DEFINITION` | yes | — | Name or ARN of the existing Batch job definition with privileged jobRoleArn |
 | `JOB_QUEUE` | yes | — | Name or ARN of the Batch job queue to submit the job to |
 | `PAYLOAD` | yes | `backdoor/attach-policy` | Payload type to execute inside the Batch job container (backdoor/attach-policy, exfil/https) |
-| `CONTAINER_RUNTIME` | no | `aws-cli` | Container entrypoint type: 'aws-cli' (default, container entrypoint is 'aws' — e.g. amazon/aws-cli:latest) or 'generic' (container has sh + aws CLI — e.g. Ubuntu, Debian). exfil/https requires 'generic'. |
+| `CONTAINER_RUNTIME` | no | — | Container entrypoint type: 'aws-cli' (container entrypoint is 'aws' — e.g. amazon/aws-cli:latest) or 'generic' (container has sh — e.g. Ubuntu, python:3.x). Auto-detected from job definition image if not set. exfil/https requires 'generic'. |
 | `TARGET_PRINCIPAL` | no | — | IAM username or role name to attach AdministratorAccess to (auto-resolved from caller identity if not set) |
 | `REGION` | no | `us-east-1` | AWS region for Batch and IAM operations |
 | `CLEANUP` | no | `false` | Detach AdministratorAccess from TARGET_PRINCIPAL after execution. Requires iam:DetachUserPolicy or iam:DetachRolePolicy. |
