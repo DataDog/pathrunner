@@ -39,7 +39,7 @@ A principal with iam:PassRole, bedrock-agentcore:CreateCodeInterpreter, bedrock-
 |------|----------|---------|-------------|
 | `ROLE_ARN` | yes | — | ARN of the IAM role to pass to the code interpreter (must trust bedrock-agentcore.amazonaws.com) |
 | `PAYLOAD` | yes | `exfil/mmds` | Payload to run inside the code interpreter (exfil/mmds, backdoor/attach-policy) |
-| `INTERPRETER_NAME` | no | `pathrunner` | Name for the code interpreter resource |
+| `INTERPRETER_NAME` | no | — | Name for the code interpreter resource (defaults to pathrunner-{timestamp} for uniqueness) |
 | `REGION` | no | `us-east-1` | AWS region for code interpreter deployment |
 | `INIT_WAIT_SECONDS` | no | `15` | Seconds to wait for the code interpreter to initialize before invoking code |
 | `CLEANUP` | no | `false` | Delete the code interpreter after execution (requires bedrock-agentcore-control:DeleteCodeInterpreter — often not available on the starting identity) |
