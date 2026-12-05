@@ -53,6 +53,7 @@ Modify an existing Lambda function's code with malicious code and grant self-inv
 - `exfil/https` — Send extracted credentials to a remote HTTPS endpoint
 - `exfil/response` — Lean env-var credential dump: zero imports/API calls, prints to logs and returns in the function response (timeout-robust)
 - `exfil/s3` — Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket
+- `exfil/s3-dynamodb` — Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)
 - `revshell/tls` — Establish a TLS-encrypted reverse shell from inside a Lambda function. Only works with new-passrole modules where the function timeout can be set to 900s
 
 ## References
