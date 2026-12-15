@@ -1,14 +1,14 @@
 {
   "generator": {
     "schemaVersion": "1.1.0",
-    "pathrunnerVersion": "v1.4.1-4-gebb5d68-dirty",
-    "gitCommit": "ebb5d68",
+    "pathrunnerVersion": "v1.4.1-16-g780f4e5-dirty",
+    "gitCommit": "780f4e5",
     "generatedAt": ""
   },
   "counts": {
     "commands": 23,
     "modules": 81,
-    "payloads": 65,
+    "payloads": 66,
     "services": 24
   },
   "commands": [
@@ -1569,6 +1569,12 @@
           "name": "CONTAINER_RUNTIME",
           "description": "Container entrypoint type: 'aws-cli' (container entrypoint is 'aws' — e.g. amazon/aws-cli:latest) or 'generic' (container has sh — e.g. Ubuntu, python:3.x). Auto-detected from job definition image if not set. exfil/https requires 'generic'.",
           "required": false
+        },
+        {
+          "name": "AWS_CLI_PREINSTALLED",
+          "description": "Skip the 'pip install awscli' install step because the job's image already ships the AWS CLI (auto-detected for *aws-cli* images; required for air-gapped/private-ECR images with no egress)",
+          "required": false,
+          "default": "false"
         },
         {
           "name": "TARGET_PRINCIPAL",
@@ -4803,6 +4809,12 @@
           "required": true
         },
         {
+          "name": "TARGET_ARN",
+          "description": "IAM user or role ARN/name the payload targets (used to verify policy attachment; defaults to current identity)",
+          "required": false,
+          "mockValue": "arn:aws:iam::123456789012:role/TargetRoleName"
+        },
+        {
           "name": "REGION",
           "description": "AWS region where the target instance resides",
           "required": false,
@@ -4810,9 +4822,15 @@
         },
         {
           "name": "WAIT_SECONDS",
-          "description": "Seconds to wait after instance starts for cloud-init to execute",
+          "description": "Seconds to wait after instance starts for cloud-init to begin executing (default 60; cloud-init runs late in boot)",
           "required": false,
-          "default": "30"
+          "default": "60"
+        },
+        {
+          "name": "WAIT_FOR_POLICY",
+          "description": "Poll for IAM policy attachment after payload execution (up to 5 minutes; requires TARGET_ARN)",
+          "required": false,
+          "default": "true"
         },
         {
           "name": "CLEANUP",
@@ -5484,9 +5502,15 @@
         },
         {
           "name": "CONTAINER_IMAGE",
-          "description": "Container image for the task (default: public.ecr.aws/docker/library/alpine:latest)",
+          "description": "Container image for the task (default: public.ecr.aws/docker/library/alpine:latest; use a pre-baked image with the aws CLI for air-gapped/private-ECR environments)",
           "required": false,
           "default": "public.ecr.aws/docker/library/alpine:latest"
+        },
+        {
+          "name": "AWS_CLI_PREINSTALLED",
+          "description": "Skip the 'apk add aws-cli' install step because the image already ships the AWS CLI (auto-detected for *aws-cli* images)",
+          "required": false,
+          "default": "false"
         },
         {
           "name": "CLEANUP",
@@ -5937,9 +5961,15 @@
         },
         {
           "name": "CONTAINER_IMAGE",
-          "description": "Container image to use for the task",
+          "description": "Container image to use for the task (default: public.ecr.aws/docker/library/alpine:latest; use a pre-baked image with the aws CLI for air-gapped/private-ECR environments)",
           "required": false,
           "default": "public.ecr.aws/docker/library/alpine:latest"
+        },
+        {
+          "name": "AWS_CLI_PREINSTALLED",
+          "description": "Skip the 'apk add aws-cli' install step because the image already ships the AWS CLI (auto-detected for *aws-cli* images)",
+          "required": false,
+          "default": "false"
         },
         {
           "name": "CLEANUP",
@@ -9297,7 +9327,7 @@
       "options": [
         {
           "name": "TARGET_ROLE",
-          "description": "Name of the IAM role to modify trust policy for",
+          "description": "Name or full ARN of the IAM role to modify trust policy for",
           "required": true,
           "mockValue": "TargetRoleName"
         },
@@ -10037,7 +10067,7 @@
       "options": [
         {
           "name": "TARGET_ROLE",
-          "description": "Name of the IAM role to escalate and assume",
+          "description": "Name or full ARN of the IAM role to escalate and assume",
           "required": true,
           "mockValue": "TargetRoleName"
         },
@@ -10147,7 +10177,7 @@
         },
         {
           "name": "TARGET_ROLE",
-          "description": "Name of the IAM role to update trust policy for and assume",
+          "description": "Name or full ARN of the IAM role to update trust policy for and assume",
           "required": true,
           "mockValue": "TargetRoleName"
         },
@@ -10237,7 +10267,7 @@
       "options": [
         {
           "name": "TARGET_ROLE",
-          "description": "Name of the IAM role to escalate and assume",
+          "description": "Name or full ARN of the IAM role to escalate and assume",
           "required": true,
           "mockValue": "TargetRoleName"
         },
@@ -10687,6 +10717,16 @@
           "default": "128"
         },
         {
+          "name": "SUBNET_IDS",
+          "description": "Comma-separated subnet IDs for VPC-attached functions (e.g. subnet-aaa,subnet-bbb; leave empty for non-VPC mode)",
+          "required": false
+        },
+        {
+          "name": "SECURITY_GROUP_IDS",
+          "description": "Comma-separated security group IDs for VPC-attached functions (e.g. sg-aaa,sg-bbb; required with SUBNET_IDS)",
+          "required": false
+        },
+        {
           "name": "CLEANUP",
           "description": "Clean up created resources after execution",
           "required": false,
@@ -10725,6 +10765,10 @@
         {
           "name": "exfil/s3",
           "description": "Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket"
+        },
+        {
+          "name": "exfil/s3-dynamodb",
+          "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)"
         },
         {
           "name": "revshell/tls",
@@ -10887,6 +10931,16 @@
           "default": "128"
         },
         {
+          "name": "SUBNET_IDS",
+          "description": "Comma-separated subnet IDs for VPC-attached functions (e.g. subnet-aaa,subnet-bbb; leave empty for non-VPC mode)",
+          "required": false
+        },
+        {
+          "name": "SECURITY_GROUP_IDS",
+          "description": "Comma-separated security group IDs for VPC-attached functions (e.g. sg-aaa,sg-bbb; required with SUBNET_IDS)",
+          "required": false
+        },
+        {
           "name": "CLEANUP",
           "description": "Clean up Lambda function and ESM after execution (starting user may lack DeleteFunction permission)",
           "required": false,
@@ -10931,6 +10985,10 @@
         {
           "name": "exfil/s3",
           "description": "Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket"
+        },
+        {
+          "name": "exfil/s3-dynamodb",
+          "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)"
         },
         {
           "name": "revshell/tls",
@@ -11095,6 +11153,10 @@
           "description": "Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket"
         },
         {
+          "name": "exfil/s3-dynamodb",
+          "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)"
+        },
+        {
           "name": "revshell/tls",
           "description": "Establish a TLS-encrypted reverse shell from inside a Lambda function. Only works with new-passrole modules where the function timeout can be set to 900s"
         }
@@ -11257,6 +11319,10 @@
         {
           "name": "exfil/s3",
           "description": "Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket"
+        },
+        {
+          "name": "exfil/s3-dynamodb",
+          "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)"
         },
         {
           "name": "revshell/tls",
@@ -11426,6 +11492,10 @@
           "description": "Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket"
         },
         {
+          "name": "exfil/s3-dynamodb",
+          "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)"
+        },
+        {
           "name": "revshell/tls",
           "description": "Establish a TLS-encrypted reverse shell from inside a Lambda function. Only works with new-passrole modules where the function timeout can be set to 900s"
         }
@@ -11576,6 +11646,16 @@
           "default": "128"
         },
         {
+          "name": "SUBNET_IDS",
+          "description": "Comma-separated subnet IDs for VPC-attached functions (e.g. subnet-aaa,subnet-bbb; leave empty for non-VPC mode)",
+          "required": false
+        },
+        {
+          "name": "SECURITY_GROUP_IDS",
+          "description": "Comma-separated security group IDs for VPC-attached functions (e.g. sg-aaa,sg-bbb; required with SUBNET_IDS)",
+          "required": false
+        },
+        {
           "name": "CLEANUP",
           "description": "Clean up created resources after execution",
           "required": false,
@@ -11614,6 +11694,10 @@
         {
           "name": "exfil/s3",
           "description": "Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket"
+        },
+        {
+          "name": "exfil/s3-dynamodb",
+          "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)"
         },
         {
           "name": "revshell/tls",
@@ -13672,6 +13756,43 @@
           "description": "Include Lambda environment variables in the exfiltrated payload (true/false)",
           "required": false,
           "default": "false"
+        }
+      ]
+    },
+    {
+      "name": "exfil/s3-dynamodb",
+      "qualifiedName": "lambda:exfil/s3-dynamodb",
+      "service": "lambda",
+      "description": "Read a sensitive object from a target S3 bucket and write it to a DynamoDB exfil table (for execution roles with S3 read + DynamoDB write only, e.g. to-bucket labs)",
+      "tags": [
+        "lambda",
+        "python",
+        "exfil",
+        "response"
+      ],
+      "options": [
+        {
+          "name": "TARGET_BUCKET",
+          "description": "S3 bucket containing the sensitive object to read (the lab's target bucket)",
+          "required": true,
+          "mockValue": "target-bucket-123456789012"
+        },
+        {
+          "name": "TARGET_KEY",
+          "description": "S3 object key to read (default: flag.txt)",
+          "required": false,
+          "default": "flag.txt"
+        },
+        {
+          "name": "EXFIL_TABLE",
+          "description": "DynamoDB table the execution role can write to, used to exfiltrate the data",
+          "required": true
+        },
+        {
+          "name": "EXFIL_PK",
+          "description": "Partition key value for the exfil item (default: exfil)",
+          "required": false,
+          "default": "exfil"
         }
       ]
     },
