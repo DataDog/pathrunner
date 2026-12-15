@@ -51,7 +51,7 @@ Modify an existing Lambda function's code with malicious code and grant self-inv
 - `backdoor/create-user` — Create an IAM user with administrator privileges and console access
 - `backdoor/update-role-trust` — Update a role's trust policy to add a trusted principal
 - `exfil/https` — Send extracted credentials to a remote HTTPS endpoint
-- `exfil/response` — Extract credentials and return them in the Lambda function response
+- `exfil/response` — Lean env-var credential dump: zero imports/API calls, prints to logs and returns in the function response (timeout-robust)
 - `exfil/s3` — Exfiltrate Lambda execution role credentials to an attacker-controlled S3 bucket
 - `revshell/tls` — Establish a TLS-encrypted reverse shell from inside a Lambda function. Only works with new-passrole modules where the function timeout can be set to 900s
 

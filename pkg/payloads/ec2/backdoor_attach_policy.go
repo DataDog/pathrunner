@@ -84,22 +84,23 @@ echo "Target: %s"
 echo "Policy: %s"
 echo ""
 
-# Wait for instance role to be fully available
-echo "Waiting for IAM role to be available..."
-sleep 10
+# Attach policy to target principal, retrying while the instance role's
+# credentials / IAM propagation come up (cloud-init can run before the
+# instance profile is fully serviceable — a single early attempt failed
+# silently and burned the module's 5-minute wait window).
+for i in $(seq 1 30); do
+    echo "Attempt $i: attaching policy to %s..."
+    if %s; then
+        echo "SUCCESS: policy attached to %s on attempt $i"
+        echo "Target principal now has elevated permissions"
+        exit 0
+    fi
+    echo "Attempt $i failed — sleeping 10s before retry"
+    sleep 10
+done
 
-# Attach policy to target principal
-echo "Attaching policy to %s..."
-%s
-
-if [ $? -eq 0 ]; then
-    echo "SUCCESS: Policy attached to %s"
-    echo "Target principal now has elevated permissions"
-else
-    echo "FAILED: Could not attach policy (exit code: $?)"
-fi
-
-echo "Elevation attempt complete"
+echo "FAILED: could not attach policy after 30 attempts (~5 minutes)"
+exit 1
 `, principalName, policyArn, principalName, attachCommand, principalName)
 
 	return userDataScript, nil
