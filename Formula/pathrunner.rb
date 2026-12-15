@@ -5,21 +5,21 @@
 class Pathrunner < Formula
   desc "AWS post-exploitation framework for automating privilege escalation paths"
   homepage "https://github.com/DataDog/pathrunner"
-  version "1.4.1"
+  version "1.5.0"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/DataDog/pathrunner/releases/download/v1.4.1/pathrunner_1.4.1_darwin_amd64.tar.gz"
-      sha256 "88616dc6a2d6c39e425896ad643ffaad8a84aeebfd5e2055f1e228c8a3e38e29"
+      url "https://github.com/DataDog/pathrunner/releases/download/v1.5.0/pathrunner_1.5.0_darwin_amd64.tar.gz"
+      sha256 "4ae9b981c9609c01c0cefeacaa1d4dcfacb5528e084b690c9b8fcf87b652b81c"
 
       define_method(:install) do
         bin.install "pathrunner"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/DataDog/pathrunner/releases/download/v1.4.1/pathrunner_1.4.1_darwin_arm64.tar.gz"
-      sha256 "80813cba55e0b8d22528b0f5297033b9fd307ac9dcca1064e50f5fb002bb6b8e"
+      url "https://github.com/DataDog/pathrunner/releases/download/v1.5.0/pathrunner_1.5.0_darwin_arm64.tar.gz"
+      sha256 "990ad62536785f4187513deb2c84f5118f126e29f50f2bc7f325e9e53e0ff424"
 
       define_method(:install) do
         bin.install "pathrunner"
@@ -29,15 +29,15 @@ class Pathrunner < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/DataDog/pathrunner/releases/download/v1.4.1/pathrunner_1.4.1_linux_amd64.tar.gz"
-      sha256 "a42c72924af9d8e09a671927311ab30b650375fa9a7141f4fc7ebf2a09c2faa3"
+      url "https://github.com/DataDog/pathrunner/releases/download/v1.5.0/pathrunner_1.5.0_linux_amd64.tar.gz"
+      sha256 "c8fa8ca21b09223d8f71a04cbf13e9852044b5d26da25a56436fe07f8d5a69c5"
       define_method(:install) do
         bin.install "pathrunner"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/DataDog/pathrunner/releases/download/v1.4.1/pathrunner_1.4.1_linux_arm64.tar.gz"
-      sha256 "d92f3a25d420815e991cb051fd60938aae8015c362967ae898eb39fb1c231ad8"
+      url "https://github.com/DataDog/pathrunner/releases/download/v1.5.0/pathrunner_1.5.0_linux_arm64.tar.gz"
+      sha256 "ad7e247030352b4b0b9ce2da03bae436df5294fc69631e82fc84c442b433952e"
       define_method(:install) do
         bin.install "pathrunner"
       end
